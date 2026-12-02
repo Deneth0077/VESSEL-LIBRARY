@@ -1,7 +1,6 @@
 // VESSEL LIBRARY Service Worker for Android (All Versions) & iOS PWA
-const CACHE_NAME = 'vessel-lib-cache-v4';
+const CACHE_NAME = 'vessel-lib-cache-v5';
 const STATIC_ASSETS = [
-  '/',
   '/manifest.json',
   '/icon-192.png',
   '/icon-512.png',
@@ -53,17 +52,34 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // API calls, Uploaded Vessel Photos & Next.js chunks: Bypass Service Worker directly to browser
-  if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/uploads/') || url.pathname.startsWith('/_next/')) {
+  // API calls, Uploaded Vessel Photos, Vercel Insights & Next.js chunks: Bypass Service Worker directly to browser
+  if (
+    url.pathname.startsWith('/api/') ||
+    url.pathname.startsWith('/uploads/') ||
+    url.pathname.startsWith('/_next/') ||
+    url.pathname.startsWith('/_vercel/')
+  ) {
     return;
   }
 
-  // Next.js static assets and pages: Stale-while-revalidate
+  // HTML page navigations: Always Network-First so deployments never serve stale HTML referencing old chunk hashes
+  const isNavigation =
+    event.request.mode === 'navigate' ||
+    (event.request.headers.get('accept') || '').includes('text/html');
+
+  if (isNavigation) {
+    event.respondWith(
+      fetch(event.request).catch(() => caches.match(event.request))
+    );
+    return;
+  }
+
+  // Static assets (icons, manifest, etc.): Stale-while-revalidate
   event.respondWith(
     caches.match(event.request).then((cachedResponse) => {
       const fetchPromise = fetch(event.request)
         .then((networkResponse) => {
-          if (networkResponse && networkResponse.status === 200) {
+          if (networkResponse && networkResponse.status === 200 && networkResponse.type === 'basic') {
             const responseClone = networkResponse.clone();
             caches.open(CACHE_NAME).then((cache) => {
               cache.put(event.request, responseClone);

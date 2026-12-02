@@ -1,10 +1,27 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Smartphone, Download, X, Share, Plus, CheckCircle2, MoreVertical, ExternalLink } from 'lucide-react';
+
+function safeGetSessionItem(key: string): string | null {
+  try {
+    return sessionStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function safeSetSessionItem(key: string, value: string): void {
+  try {
+    sessionStorage.setItem(key, value);
+  } catch {
+    // Ignore storage access errors in restricted/private browser contexts
+  }
+}
 
 export const PWAInstallPrompt: React.FC = () => {
   const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
+  const deferredPromptRef = useRef<any>(null);
   const [showPrompt, setShowPrompt] = useState(false);
   const [showHelpModal, setShowHelpModal] = useState(false);
   const [isIOS, setIsIOS] = useState(false);
@@ -20,28 +37,28 @@ export const PWAInstallPrompt: React.FC = () => {
           for (const reg of registrations) {
             reg.unregister();
           }
-        });
+        }).catch(() => {});
         if ('caches' in window) {
           caches.keys().then((keys) => {
             keys.forEach((key) => caches.delete(key));
-          });
+          }).catch(() => {});
         }
-        return;
+      } else {
+        navigator.serviceWorker
+          .register('/sw.js')
+          .then((reg) => {
+            reg.update().catch(() => {});
+            console.log('VESSEL LIBRARY Service Worker active:', reg.scope);
+          })
+          .catch((err) => {
+            console.warn('Service Worker registration note:', err);
+          });
       }
-
-      navigator.serviceWorker
-        .register('/sw.js')
-        .then((reg) => {
-          console.log('VESSEL LIBRARY Service Worker active:', reg.scope);
-        })
-        .catch((err) => {
-          console.warn('Service Worker registration note:', err);
-        });
     }
 
     // 2. Check if already installed & running in standalone display mode
     const inStandaloneMode =
-      window.matchMedia('(display-mode: standalone)').matches ||
+      (typeof window.matchMedia === 'function' && window.matchMedia('(display-mode: standalone)').matches) ||
       (window.navigator as any).standalone === true;
 
     if (inStandaloneMode) {
@@ -60,8 +77,9 @@ export const PWAInstallPrompt: React.FC = () => {
     // 4. Capture native Chrome / Android PWA install prompt
     const handleBeforeInstallPrompt = (e: Event) => {
       e.preventDefault();
+      deferredPromptRef.current = e;
       setDeferredPrompt(e);
-      if (!sessionStorage.getItem('pwa_prompt_dismissed')) {
+      if (!safeGetSessionItem('pwa_prompt_dismissed')) {
         setShowPrompt(true);
       }
     };
@@ -69,9 +87,20 @@ export const PWAInstallPrompt: React.FC = () => {
     window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
 
     // 5. Allow any button in the app (e.g. Header) to trigger the install modal
-    const handleOpenInstall = () => {
-      if (deferredPrompt) {
-        handleInstallClick();
+    const handleOpenInstall = async () => {
+      const promptEvent = deferredPromptRef.current;
+      if (promptEvent) {
+        try {
+          promptEvent.prompt();
+          const { outcome } = await promptEvent.userChoice;
+          if (outcome === 'accepted') {
+            setShowPrompt(false);
+            deferredPromptRef.current = null;
+            setDeferredPrompt(null);
+          }
+        } catch {
+          setShowHelpModal(true);
+        }
       } else {
         setShowHelpModal(true);
       }
@@ -80,7 +109,7 @@ export const PWAInstallPrompt: React.FC = () => {
     window.addEventListener('open-pwa-install', handleOpenInstall);
 
     // 6. For Android or iOS where beforeinstallprompt may not fire automatically (older versions)
-    if ((isAndroidDevice || isIosDevice) && !sessionStorage.getItem('pwa_prompt_dismissed')) {
+    if ((isAndroidDevice || isIosDevice) && !safeGetSessionItem('pwa_prompt_dismissed')) {
       const timer = setTimeout(() => {
         setShowPrompt(true);
       }, 1500);
@@ -95,15 +124,17 @@ export const PWAInstallPrompt: React.FC = () => {
       window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
       window.removeEventListener('open-pwa-install', handleOpenInstall);
     };
-  }, [deferredPrompt]);
+  }, []);
 
   const handleInstallClick = async () => {
-    if (deferredPrompt) {
+    const promptEvent = deferredPromptRef.current || deferredPrompt;
+    if (promptEvent) {
       try {
-        deferredPrompt.prompt();
-        const { outcome } = await deferredPrompt.userChoice;
+        promptEvent.prompt();
+        const { outcome } = await promptEvent.userChoice;
         if (outcome === 'accepted') {
           setShowPrompt(false);
+          deferredPromptRef.current = null;
           setDeferredPrompt(null);
         }
       } catch (err) {
@@ -118,7 +149,7 @@ export const PWAInstallPrompt: React.FC = () => {
 
   const handleDismiss = () => {
     setShowPrompt(false);
-    sessionStorage.setItem('pwa_prompt_dismissed', 'true');
+    safeSetSessionItem('pwa_prompt_dismissed', 'true');
   };
 
   if (isStandalone) return null;
