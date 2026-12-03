@@ -1,7 +1,8 @@
 // VESSEL LIBRARY Service Worker for Android (All Versions) & iOS PWA
-const CACHE_NAME = 'vessel-lib-cache-v5';
+const CACHE_NAME = 'vessel-lib-cache-v6';
 const STATIC_ASSETS = [
   '/manifest.json',
+  '/logo.png',
   '/icon-192.png',
   '/icon-512.png',
   '/icon-maskable-192.png',

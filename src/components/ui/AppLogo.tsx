@@ -1,6 +1,5 @@
 import React from 'react';
 import Link from 'next/link';
-import { Anchor, Ship } from 'lucide-react';
 
 interface AppLogoProps {
   className?: string;
@@ -10,9 +9,11 @@ interface AppLogoProps {
 export const AppLogo: React.FC<AppLogoProps> = ({ className = '', iconOnly = false }) => {
   return (
     <Link href="/" className={`inline-flex items-center gap-2.5 group focus:outline-none ${className}`}>
-      <div className="w-10 h-10 rounded-lg bg-navy-600 group-hover:bg-navy-700 flex items-center justify-center text-white shadow-sm transition-colors">
-        <Ship className="w-6 h-6 stroke-[2.2]" />
-      </div>
+      <img
+        src="/logo.png"
+        alt="VESSEL LIBRARY Logo"
+        className="w-10 h-10 rounded-lg object-contain shrink-0 shadow-xs transition-transform group-hover:scale-105"
+      />
       {!iconOnly && (
         <div className="flex flex-col">
           <span className="font-bold text-navy-800 tracking-tight text-lg leading-none uppercase font-sans">
