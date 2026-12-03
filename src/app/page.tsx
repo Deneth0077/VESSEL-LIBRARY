@@ -6,6 +6,7 @@ import { IVessel } from '@/types';
 import { SearchBar } from '@/components/vessels/SearchBar';
 import { VesselCard } from '@/components/vessels/VesselCard';
 import { Plus, Ship, Loader2 } from 'lucide-react';
+import { BrandLoader } from '@/components/ui/BrandLoader';
 import { useAuth } from '@/context/AuthContext';
 import { getCachedVessels, setCachedVessels, isCacheFresh } from '@/lib/cache/vesselCache';
 
@@ -77,31 +78,18 @@ export default function HomePage() {
 
   // Coordinated Initial Load: Wait until data is ready so the entire page renders all at once
   if (authLoading || (loading && vessels.length === 0)) {
-    return (
-      <div className="min-h-[65vh] flex flex-col items-center justify-center space-y-4 font-sans animate-in fade-in duration-150">
-        <div className="relative">
-          <div className="w-16 h-16 rounded-2xl bg-navy-900 text-white flex items-center justify-center shadow-lg">
-            <Ship className="w-8 h-8 stroke-[2]" />
-          </div>
-          <div className="absolute -bottom-1 -right-1">
-            <Loader2 className="w-5 h-5 text-ocean-600 animate-spin" />
-          </div>
-        </div>
-        <div className="text-center space-y-1">
-          <h2 className="text-base font-extrabold text-navy-900 tracking-wider uppercase">VESSEL LIBRARY</h2>
-          <p className="text-xs text-slate-500 font-medium">Loading Maritime Fleet System...</p>
-        </div>
-      </div>
-    );
+    return <BrandLoader />;
   }
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 font-sans animate-in fade-in duration-200">
       {/* Primary Uncluttered Hero Search Section */}
       <div className="max-w-3xl mx-auto text-center space-y-5">
-        <div className="inline-flex items-center justify-center p-3.5 rounded-2xl bg-navy-900 text-white shadow-md">
-          <Ship className="w-10 h-10 stroke-[2]" />
-        </div>
+        <img
+          src="/logo.png"
+          alt="VESSEL LIBRARY Logo"
+          className="w-16 h-16 rounded-2xl mx-auto object-contain shadow-md"
+        />
 
         <div>
           <h1 className="text-2xl sm:text-4xl font-extrabold text-navy-900 tracking-tight uppercase">

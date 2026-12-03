@@ -8,7 +8,8 @@ import { BasicInformation } from '@/components/vessels/BasicInformation';
 import { VesselSectionAccordion } from '@/components/vessels/VesselSectionAccordion';
 import { VesselFullDetailsModal } from '@/components/vessels/VesselFullDetailsModal';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
-import { ArrowLeft, Trash2, Loader2, AlertCircle, Layers, FileText, Printer, Eye, CheckCircle2, Ship } from 'lucide-react';
+import { BrandLoader } from '@/components/ui/BrandLoader';
+import { ArrowLeft, Trash2, AlertCircle, Layers, FileText, Printer, Eye, CheckCircle2 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 
 export default function VesselProfilePage() {
@@ -93,20 +94,11 @@ export default function VesselProfilePage() {
 
   if (loading) {
     return (
-      <div className="min-h-[70vh] flex flex-col items-center justify-center space-y-4 font-sans animate-in fade-in duration-150">
-        <div className="relative">
-          <div className="w-16 h-16 rounded-2xl bg-navy-900 text-white flex items-center justify-center shadow-lg">
-            <Ship className="w-8 h-8 stroke-[2]" />
-          </div>
-          <div className="absolute -bottom-1 -right-1">
-            <Loader2 className="w-5 h-5 text-ocean-600 animate-spin" />
-          </div>
-        </div>
-        <div className="text-center space-y-1">
-          <h2 className="text-base font-extrabold text-navy-900 tracking-wider uppercase">Loading Vessel Profile</h2>
-          <p className="text-xs text-slate-500 font-medium">Retrieving technical specifications & documentation...</p>
-        </div>
-      </div>
+      <BrandLoader
+        title="Loading Vessel Profile"
+        subtitle="Retrieving technical specifications & documentation..."
+        minHeightClass="min-h-[70vh]"
+      />
     );
   }
 

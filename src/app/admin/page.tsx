@@ -7,7 +7,8 @@ import { UserManagementTable } from '@/components/admin/UserManagementTable';
 import { AuditLogTable } from '@/components/admin/AuditLogTable';
 import { LoginHistoryTable } from '@/components/admin/LoginHistoryTable';
 import { ExportButton } from '@/components/ui/ExportButton';
-import { Users, Ship, ShieldAlert, CheckCircle, Clock, Shield, Monitor, FileSpreadsheet, Loader2 } from 'lucide-react';
+import { BrandLoader } from '@/components/ui/BrandLoader';
+import { Users, Ship, ShieldAlert, CheckCircle, Clock, Shield, Monitor, FileSpreadsheet } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 
 export default function AdminDashboardPage() {
@@ -93,10 +94,11 @@ export default function AdminDashboardPage() {
 
   if (loading) {
     return (
-      <div className="min-h-[70vh] flex flex-col items-center justify-center gap-3">
-        <Loader2 className="w-8 h-8 animate-spin text-navy-700" />
-        <span className="text-sm font-semibold text-slate-600">Loading System Administration...</span>
-      </div>
+      <BrandLoader
+        title="System Administration"
+        subtitle="Loading System Administration..."
+        minHeightClass="min-h-[70vh]"
+      />
     );
   }
 

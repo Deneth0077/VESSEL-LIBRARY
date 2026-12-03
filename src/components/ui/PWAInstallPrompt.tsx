@@ -219,8 +219,8 @@ export const PWAInstallPrompt: React.FC = () => {
             {/* Header */}
             <div className="bg-navy-900 text-white p-5 flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl overflow-hidden bg-white/10 p-1 border border-white/20">
-                  <img src="/icon-192.png" alt="App Icon" className="w-full h-full object-cover rounded-lg" />
+                <div className="w-10 h-10 rounded-xl overflow-hidden shrink-0 shadow-sm">
+                  <img src="/icon-192.png" alt="App Icon" className="w-full h-full object-contain" />
                 </div>
                 <div>
                   <h3 className="font-extrabold text-base tracking-tight">Install VESSEL LIBRARY</h3>

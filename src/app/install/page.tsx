@@ -61,8 +61,8 @@ export default function InstallPage() {
 
       {/* Hero Card */}
       <div className="bg-white rounded-3xl border border-slate-200 shadow-xl overflow-hidden text-center p-6 sm:p-8 space-y-6">
-        <div className="w-20 h-20 rounded-2xl mx-auto overflow-hidden bg-navy-900 shadow-lg p-2 flex items-center justify-center">
-          <img src="/icon-192.png" alt="VESSEL LIBRARY App Icon" className="w-full h-full object-cover rounded-xl" />
+        <div className="w-20 h-20 rounded-2xl mx-auto overflow-hidden shadow-lg flex items-center justify-center">
+          <img src="/icon-192.png" alt="VESSEL LIBRARY App Icon" className="w-full h-full object-contain" />
         </div>
 
         <div>
